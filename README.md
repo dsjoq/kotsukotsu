@@ -1,6 +1,6 @@
 # Kotsukotsu
 
-*コツコツ: little by little, without giving up. Called Kanji Daily up to version 1.7.*
+*コツコツ: little by little, without giving up.
 
 Asks you the meaning and reading of random kanji every day. You choose how many, and
 the level of each: JLPT N5 to N1, or by how much they are used. Available as a Windows app and a browser extension;
