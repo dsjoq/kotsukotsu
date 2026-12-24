@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Kotsukotsu</title>
+    <link rel="stylesheet" href="popup.css" />
+    <script type="module" src="popup.js"></script>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <button type="button" data-view="home">Home</button>
+        <button type="button" data-view="collection">My kanji</button>
+        <button type="button" data-view="settings">Settings</button>
+      </nav>
+      <span id="streak">
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M8.6 1c.5 2.6 4.4 4.4 4.4 8.5A5 5 0 0 1 3 9.7c0-1.9 1-3 1.9-4.1 .2 1.2 .7 1.9 1.5 2.2C6 5.3 6.9 2.7 8.6 1z" />
+        </svg>
+        <span id="streak-count"></span>
+      </span>
+    </header>
+
+    <main id="home" hidden>
+      <section id="update" hidden>
+        <span><strong id="update-version"></strong> It installs when you close the window.</span>
+        <button id="update-now" type="button">Update now</button>
+      </section>
+      <section id="vacation">
+        <strong>On vacation</strong>
+        <p id="vacation-text"></p>
+        <button id="end-vacation" type="button">I’m back</button>
+      </section>
+      <button id="start-day" type="button" class="session" data-session="day">
+        <span class="glyph" lang="ja" aria-hidden="true">新</span>
+        <span><strong>Today’s kanji</strong><small id="day-note"></small></span>
+        <span id="day-left" class="left"></span>
+      </button>
+      <button id="start-reviews" type="button" class="session" data-session="reviews">
+        <span class="glyph" lang="ja" aria-hidden="true">復</span>
+        <span><strong>Reviews</strong><small id="reviews-note"></small></span>
+        <span id="reviews-left" class="left"></span>
+      </button>
+      <button id="streak-card" type="button">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8.6 1c.5 2.6 4.4 4.4 4.4 8.5A5 5 0 0 1 3 9.7c0-1.9 1-3 1.9-4.1 .2 1.2 .7 1.9 1.5 2.2C6 5.3 6.9 2.7 8.6 1z" /></svg>
+        <span>
+          <strong id="tier-name"></strong>
+          <small id="tier-note"></small>
+          <span class="bar"><span id="tier-progress"></span></span>
+        </span>
+      </button>
+      <p id="freezes">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v13M2.4 4.75l11.2 6.5M13.6 4.750l-11.2 6.5M6 2.5l2 2 2-2M6 13.5l2-2 2 2" /></svg>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v13M2.4 4.75l11.2 6.5M13.6 4.750l-11.2 6.5M6 2.5l2 2 2-2M6 13.5l2-2 2 2" /></svg>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v13M2.4 4.75l11.2 6.5M13.6 4.750l-11.2 6.5M6 2.5l2 2 2-2M6 13.5l2-2 2 2" /></svg>
+        <span id="freezes-text"></span>
+      </p>
+      <h2>Mastery</h2>
+      <div id="stages"></div>
+      <h2>Kanji seen <span id="mode-name" class="muted"></span></h2>
+      <div id="seen"></div>
+      <p id="pace" class="muted"></p>
+    </main>
+
+    <main id="study" data-session="day" hidden>
+      <section class="card">
+        <p class="meta"><span id="study-level"></span><span id="study-count"></span></p>
+        <div id="study-kanji" class="big" lang="ja"></div>
+      </section>
+      <p id="study-meanings" class="meanings"></p>
+      <dl id="study-kana" class="readings" lang="ja"></dl>
+      <ul id="study-words" class="words"></ul>
+      <div class="actions">
+        <button id="study-back" class="link" type="button">Back</button>
+        <button id="study-next" type="button" class="solid"></button>
+      </div>
+    </main>
+
+    <main id="quiz" hidden>
+      <section class="card">
+        <p class="meta"><span id="level"></span><span id="count"></span></p>
+        <div id="kanji" class="big" lang="ja"></div>
+        <div class="bar"><span id="progress"></span></div>
+      </section>
+      <form id="form" autocomplete="off">
+        <label id="question" for="input"></label>
+        <input id="input" type="text" spellcheck="false" autocapitalize="off" />
+        <div id="result" hidden>
+          <p><span id="verdict" role="status"></span> <span id="stage-change" class="chip"></span></p>
+          <p id="meanings"></p>
+          <dl id="kana" class="readings" lang="ja"></dl>
+          <ul id="words" class="words"></ul>
+        </div>
+        <div class="actions">
+          <button id="secondary" class="link" type="button"></button>
+          <button id="submit" type="submit" class="solid"></button>
+        </div>
+      </form>
+    </main>
+
+    <main id="summary" hidden>
+      <h1 id="summary-title"></h1>
+      <p id="tier-up" hidden></p>
+      <p id="score"></p>
+      <ul id="summary-list"></ul>
+      <p id="summary-next" class="muted"></p>
+      <div class="actions"><button id="continue" type="button" class="solid"></button></div>
+    </main>
+
+    <main id="collection" hidden>
+      <div id="filters"></div>
+      <p id="empty" class="muted"></p>
+      <div id="grid" lang="ja"></div>
+    </main>
+
+    <main id="settings" hidden>
+      <h2>New kanji</h2>
+      <div class="option">
+        <label for="mode">Progression</label>
+        <select id="mode">
+          <option value="jlpt">By JLPT level</option>
+          <option value="usage">Most used first</option>
+        </select>
+      </div>
+      <div class="option">
+        <label for="count-input">Kanji per day</label>
+        <input id="count-input" type="number" min="1" required />
+      </div>
+      <div id="all"></div>
+      <div id="slots"></div>
+      <p id="usage-note" class="muted">
+        The numbers are places in the ranking of kanji by use in newspapers.
+      </p>
+      <p class="muted">
+        A new level replaces today’s kanji if you haven’t answered it yet. Once you have learned
+        a whole level, the next one is used.
+      </p>
+      <div class="option">
+        <label><input id="study-first" type="checkbox" data-setting="study" /> Show me new kanji before asking</label>
+      </div>
+
+      <h2>Questions</h2>
+      <div class="option">
+        <label><input id="readings" type="checkbox" /> Ask for readings too</label>
+      </div>
+      <div class="option">
+        <label><input id="autoplay" type="checkbox" data-setting="autoplay" /> Play a word after each kanji</label>
+      </div>
+      <div class="option">
+        <label for="review-limit">Reviews per day</label>
+        <select id="review-limit">
+          <option value="0">All that are due</option>
+          <option value="20">At most 20</option>
+          <option value="50">At most 50</option>
+          <option value="100">At most 100</option>
+        </select>
+      </div>
+
+      <h2>Time off</h2>
+      <div class="option">
+        <span>Vacation <span id="vacation-dates" class="muted"></span></span>
+        <button id="plan-vacation" type="button" class="plain"></button>
+      </div>
+
+      <h2>General</h2>
+      <div class="option">
+        <label><input id="reminder" type="checkbox" /> Daily reminder</label>
+        <input id="time" type="time" required aria-label="Reminder time" />
+      </div>
+      <div class="option">
+        <label for="theme">Colours</label>
+        <select id="theme">
+          <option value="auto">Same as system</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+      </div>
+      <div id="autostart-option" class="option">
+        <label><input id="autostart" type="checkbox" /> Start with Windows</label>
+      </div>
+      <div id="update-option" class="option">
+        <label><input id="auto-update" type="checkbox" data-setting="autoUpdate" /> Update automatically</label>
+        <span id="version" class="muted"></span>
+      </div>
+      <div class="option">
+        <span>Backup</span>
+        <span><button id="save-backup" type="button" class="plain">Save</button>
+        <button id="open-backup" type="button" class="plain">Restore…</button></span>
+        <input id="backup-file" type="file" accept=".json,application/json" hidden />
+      </div>
+      <p id="backup-message" class="muted" role="status"></p>
+
+      <p class="muted about">Kotsukotsu (コツコツ) means little by little, without giving up.</p>
+      <p id="credits" class="muted">
+        Kanji and words: KANJIDIC2 and JMdict © <a target="_blank" rel="noreferrer" href="https://www.edrdg.org/">EDRDG</a>.
+        Recordings: <a target="_blank" rel="noreferrer" href="https://www.tofugu.com/">Tofugu</a> and
+        <a target="_blank" rel="noreferrer" href="https://www.wanikani.com/">WaniKani</a>, trimmed and converted. All
+        <a target="_blank" rel="noreferrer" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. JLPT levels: Jonathan Waller.
+      </p>
+    </main>
+
+    <template id="word">
+      <li>
+        <button type="button" class="play">
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M2 6v4h3l4 3.5V2.5L5 6zm9-.8a4 4 0 0 1 0 5.6M12.7 3a7 7 0 0 1 0 10" />
+          </svg>
+        </button>
+        <span class="written" lang="ja"></span>
+        <span class="spoken" lang="ja"></span>
+        <span class="text"></span>
+      </li>
+    </template>
+
+    <dialog id="tiers">
+      <form method="dialog" class="body">
+        <p class="meanings">Streak levels</p>
+        <ul id="tier-list"></ul>
+        <p class="muted">After Eternal, every year adds another: Eternal 2, Eternal 3 and so on.</p>
+        <div class="actions"><button class="solid">Close</button></div>
+      </form>
+    </dialog>
+
+    <dialog id="plan">
+      <form method="dialog" class="body">
+        <p class="meanings">Going away?</p>
+        <p>Your streak and reviews pause and there are no reminders. It ends on the day you are back, or when you finish a day’s kanji.</p>
+        <div class="option">
+          <label for="away-from">First day away</label>
+          <input id="away-from" type="date" required />
+        </div>
+        <div class="option">
+          <label for="away-until">Back on <span class="muted">(optional)</span></label>
+          <input id="away-until" type="date" />
+        </div>
+        <div class="actions">
+          <button value="cancel" class="link" formnovalidate>Cancel</button>
+          <button value="ok" class="solid">Pause my streak</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="absence">
+      <form method="dialog" class="body">
+        <p class="meanings">Welcome back!</p>
+        <p id="absence-text"></p>
+        <div class="actions">
+          <button id="absence-no" value="no" class="link"></button>
+          <button value="away" class="solid" autofocus>I was away</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="restore">
+      <form method="dialog" class="body">
+        <p class="meanings">Restore this backup?</p>
+        <p id="restore-text"></p>
+        <div class="actions">
+          <button value="cancel" class="link" autofocus>Cancel</button>
+          <button value="ok" class="solid">Replace my progress</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="detail">
+      <div id="detail-kanji" lang="ja"></div>
+      <div class="body">
+        <p id="detail-meanings" class="meanings"></p>
+        <dl id="detail-kana" class="readings" lang="ja"></dl>
+        <ul id="detail-words" class="words"></ul>
+        <dl id="detail-facts" class="readings"></dl>
+        <form method="dialog" class="actions">
+          <a id="detail-jisho" target="_blank" rel="noreferrer">Open in Jisho</a>
+          <button class="solid">Close</button>
+        </form>
+      </div>
+    </dialog>
+  </body>
+</html>

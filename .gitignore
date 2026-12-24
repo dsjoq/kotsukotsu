@@ -1,0 +1,8 @@
+node_modules/
+__pycache__/
+app/ui/
+app/src-tauri/target/
+app/src-tauri/gen/
+preview/dist/
+preview/mp3/
+*.key

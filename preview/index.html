@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Kotsukotsu preview</title>
+<meta name="claude:search" content="Working preview of Kotsukotsu, a kanji learning app, formerly Kanji Daily: daily kanji quizzes on meaning and reading, spaced repetition reviews with mastery stages, streak levels, vacation mode and native-speaker audio. The person uses the app in a window on a vermilion page and can jump days ahead. Also: Japanese flashcards, JLPT trainer, SRS demo.">
+<style>
+:root{color-scheme:light dark;--ground:light-dark(#d6402b,#3a1510);--deep:light-dark(#a92d1b,#5c2419);--bg:light-dark(#fffdfb,#1b181d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;display:grid;grid-template-columns:minmax(0,330px) minmax(0,420px);gap:56px;justify-content:center;align-items:center;padding:28px 20px;background:var(--ground);color:#fff;font:16px/1.5 system-ui,sans-serif;overflow-x:clip}
+h1{margin:0 0 8px;font-size:44px;line-height:1.05}
+p{margin:0 0 20px}
+h2{margin:0 0 8px;font-size:16px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+button{min-height:44px;padding:8px 18px;border:0;border-radius:10px;background:#fff;color:#8f2415;font:inherit;font-weight:600;cursor:pointer}
+button.quiet{background:var(--deep);color:#fff}
+button:hover{filter:brightness(.94)}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+small,.hint{font-size:14px}
+.hint{margin:8px 0 22px}
+audio{display:block;width:100%;height:44px}
+.window{overflow:hidden;border-radius:12px;background:var(--bg);box-shadow:0 18px 50px rgb(0 0 0/.35)}
+.window div{display:flex;align-items:center;gap:8px;padding:8px 14px;background:light-dark(#efe6e1,#2a252d);color:light-dark(#27212b,#f1ecf0);font-size:14px}
+.window svg{width:22px}
+#sound{margin-left:auto;text-align:right}
+iframe{display:block;width:100%;height:min(700px,calc(100vh - 100px));min-height:560px;border:0}
+@media(max-width:820px){
+  body{grid-template-columns:minmax(0,440px);gap:18px;padding:18px 12px}
+  h1{font-size:32px}p{margin-bottom:12px}.row{margin-bottom:12px}
+  .notes{order:2}.notes h1,.notes h1+p{display:none}
+  iframe{height:680px}
+}
+</style>
+</head>
+<body>
+<section class="notes">
+  <h1>Kotsukotsu</h1>
+  <p>This is the app itself, running in your browser and opened with sample progress.</p>
+  <h2 id="date"></h2>
+  <div class="row">
+    <button id="next">Next day</button>
+    <button id="skip" class="quiet">Skip 3 days</button>
+  </div>
+  <h2>Start again with</h2>
+  <div class="row">
+    <button id="fresh" class="quiet">No progress</button>
+    <button data-streak="20" class="quiet">20 days</button>
+    <button data-streak="499" class="quiet">499 days</button>
+    <button data-streak="1364" class="quiet">1364 days</button>
+  </div>
+  <h2>Sound check</h2>
+  <audio controls src="sound-check.mp3"></audio>
+  <p class="hint">You should hear 食べる (taberu) four times. If the bar moves but you hear nothing, the page is playing and the sound is off somewhere else: right-click this tab for “Unmute site”, then check Chrome in the Windows volume mixer.</p>
+  <small>What you do here stays in this browser and doesn’t touch your own progress. Reminders, backups and the tray icon only work in the app.</small>
+</section>
+<section class="window">
+  <div>
+    <svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#f0603c"/><stop offset="1" stop-color="#d63a5e"/></linearGradient></defs><rect width="64" height="64" rx="12" fill="url(#g)"/><g fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3.5H16V16M1 16H18.2" transform="translate(4.6 5.2) scale(1.3)"/><path d="M2.2 4.5L4.8 9.5M8.6 3.3L10.8 8.3M17.6 3.6C16.8 10.2 12.6 14.8 6.4 17.2" transform="translate(33.6 5.2) scale(1.3)"/><path d="M2 3.5H16V16M1 16H18.2" transform="translate(4.6 33.2) scale(1.3)"/><path d="M2.2 4.5L4.8 9.5M8.6 3.3L10.8 8.3M17.6 3.6C16.8 10.2 12.6 14.8 6.4 17.2" transform="translate(33.6 33.2) scale(1.3)"/></g></svg>
+    Kotsukotsu
+    <span id="sound" role="status"></span>
+  </div>
+  <iframe id="app" src="app/popup.html" title="Kotsukotsu"></iframe>
+</section>
+<script type="module">
+const $ = (id) => document.getElementById(id);
+const app = $("app");
+
+function showDate() {
+  const date = new app.contentWindow.Date();
+  $("date").textContent = date.toLocaleDateString("en", { weekday: "long", day: "numeric", month: "long" });
+}
+function restart(changes) {
+  for (const [name, value] of Object.entries(changes)) app.contentWindow.preview.write(name, value);
+  app.contentWindow.location.reload();
+}
+const travel = (days) => restart({ days: String(Number(app.contentWindow.preview.read("days") ?? 0) + days) });
+
+$("next").addEventListener("click", () => travel(1));
+$("skip").addEventListener("click", () => travel(3));
+for (const button of document.querySelectorAll("[data-streak]")) {
+  button.addEventListener("click", () => restart({ days: "0", state: "", streak: button.dataset.streak }));
+}
+$("fresh").addEventListener("click", () => restart({ days: "0", state: "{}" }));
+app.addEventListener("load", showDate);
+
+// Called by the app when it plays a word or can't.
+let clearing;
+window.showSound = (text) => {
+  $("sound").textContent = text;
+  clearTimeout(clearing);
+  if (text.startsWith("♪")) clearing = setTimeout(() => ($("sound").textContent = ""), 2500);
+};
+if (app.contentWindow.preview) showDate();
+</script>
+</body>
+</html>

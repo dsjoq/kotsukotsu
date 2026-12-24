@@ -1,0 +1,13 @@
+{
+  "name": "kotsukotsu",
+  "version": "1.9.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "tauri dev",
+    "dist": "tauri build --target x86_64-pc-windows-gnu"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.1"
+  }
+}
