@@ -1,6 +1,6 @@
 # Kotsukotsu
 
-*コツコツ: little by little, without giving up.
+*コツコツ: little by little, without giving up.*
 
 Asks you the meaning and reading of random kanji every day. You choose how many, and
 the level of each: JLPT N5 to N1, or by how much they are used. Available as a Windows app and a browser extension;
@@ -8,7 +8,8 @@ they work the same way but keep separate progress.
 
 ## Windows app
 
-Run `Kotsukotsu-Setup.exe`. It isn't signed, so Windows may warn about an unknown
+**[Download Kotsukotsu-Setup.exe](https://github.com/dsjoq/kotsukotsu/raw/updates/Kotsukotsu-Setup.exe)**
+and run it. It isn't signed, so Windows may warn about an unknown
 publisher: **More info**, then **Run anyway**. It uses the browser engine built into
 Windows 11 and up-to-date Windows 10 (WebView2), and downloads it if it is missing.
 Progress is kept in `%APPDATA%\local.kanji-daily\progress.json`.
@@ -119,8 +120,8 @@ pages, made with [Tauri](https://tauri.app).
 
        TAURI_SIGNING_PRIVATE_KEY="$(cat kotsukotsu.key)" TAURI_SIGNING_PRIVATE_KEY_PASSWORD="" npm run dist
 
-3. `node release.mjs <folder> <owner/repository> <branch>` puts the files for the update
-   together. Push them to that place, which has to be public.
+3. `node release.mjs <folder> dsjoq/kotsukotsu updates` puts the files for the update
+   together. Commit them to the branch `updates`, where installed apps look for them.
 
 The icon is drawn in `app/icon.svg`, with a bolder `app/icon-small.svg` for 32 pixels and less.
 
