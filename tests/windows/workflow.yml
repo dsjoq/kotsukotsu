@@ -1,0 +1,23 @@
+# Installs, uses and updates the app on a real Windows machine. Only on this branch.
+name: Windows test
+on:
+  push:
+    branches: [windows-test]
+permissions:
+  contents: write
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save playwright-core
+      - run: node test.mjs
+      - name: Keep the results
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/out" && cp -r results/* "$RUNNER_TEMP/out/" || true
+          cd "$RUNNER_TEMP/out" && git init -q -b windows-test-results && git add -A
+          git -c user.name=test -c user.email=test@example.invalid commit -qm "Results"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" windows-test-results

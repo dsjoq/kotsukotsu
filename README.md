@@ -13,6 +13,10 @@ publisher: **More info**, then **Run anyway**. It uses the browser engine built 
 Windows 11 and up-to-date Windows 10 (WebView2), and downloads it if it is missing.
 Progress is kept in `%APPDATA%\local.kanji-daily\progress.json`.
 
+It looks for a new version when it starts and every 6 hours, downloads it, and installs it
+once the window is closed. Only versions signed with the author's key are accepted. This can
+be turned off in Settings.
+
 With the daily reminder on, closing the window keeps the app in the tray, next to the
 clock; right-click the icon to quit. With the reminder off, closing quits.
 
@@ -67,8 +71,8 @@ clock; right-click the icon to quit. With the reminder off, closing quits.
 - Settings: new kanji per day and their levels, showing new kanji before asking, readings,
   playing words automatically, a daily limit for reviews, a reminder, light or dark
   colours, and backups. A backup also moves progress between the app and the extension.
-- Everything works offline and stays on your computer. The one exception: without a
-  Japanese voice installed, Chrome may use Google's online voice for words that have no
+- Everything works offline and stays on your computer. Two exceptions: the
+  Windows app looks for updates on GitHub, and without a Japanese voice installed, Chrome may use Google's online voice for words that have no
   recording.
 
 ## Data
@@ -105,6 +109,18 @@ pages, made with [Tauri](https://tauri.app).
     npm install
     npm start        # run the app
     npm run dist     # build the Windows installer, on Linux with mingw-w64 and nsis
+
+### Releasing a version
+
+1. Raise the version in `extension/manifest.json`, `app/package.json`, and `Cargo.toml` and
+   `tauri.conf.json` in `app/src-tauri/`.
+2. Build it with the signing key, which is **not** in this repository. Without that key,
+   installed apps refuse the update, and it can't be replaced.
+
+       TAURI_SIGNING_PRIVATE_KEY="$(cat kotsukotsu.key)" TAURI_SIGNING_PRIVATE_KEY_PASSWORD="" npm run dist
+
+3. `node release.mjs <folder> <owner/repository> <branch>` puts the files for the update
+   together. Push them to that place, which has to be public.
 
 The icon is drawn in `app/icon.svg`, with a bolder `app/icon-small.svg` for 32 pixels and less.
 
