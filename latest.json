@@ -1,10 +1,10 @@
 {
-  "version": "1.9.0",
-  "pub_date": "2026-12-24T02:51:34.105Z",
+  "version": "2.0.0",
+  "pub_date": "2026-12-25T08:58:31.555Z",
   "platforms": {
     "windows-x86_64": {
-      "url": "https://raw.githubusercontent.com/dsjoq/kotsukotsu/updates/Kotsukotsu-1.9.0-Setup.exe",
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTbWdiVnpPbU5BbExpb0FmR3ZtQkpGR2EwRUpvKy9mRHgrb3JtVmpwMFBKdDZTWU5EVEQrRFYxbGQ1bUFtdXRxNlNJdmJtbG1INlNKMmlUMU54QXM0VHZ6NEJwUWtWQlFvPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4MDgwNjM3CWZpbGU6S290c3Vrb3RzdV8xLjkuMF94NjQtc2V0dXAuZXhlCXZlcnNpb246MS45LjAKVFVncWxwenc4ZVhQcWlKN2k5WG1mNTE1bGp4QTlpQXdabTYxOGpneXFqL3RieHlHbVh3L2xhNGFrTUhSWTRSemJPZzZsV0hRMk5aZHU5V2duUFZqRFE9PQo="
+      "url": "https://raw.githubusercontent.com/dsjoq/kotsukotsu/updates/Kotsukotsu-2.0.0-Setup.exe",
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTbWdiVnpPbU5BbEoxMmFTUytrVXBOME5qZytrRUZyaG9zS2RJYUxQZXFEdURucmZVc0lXalp1OUpJVjViZUxMblJ0ZndJY3B5K0V5SFNNcGxXejVSNXBhL2ovbG1Za1F3PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4MTg4ODkwCWZpbGU6S290c3Vrb3RzdV8yLjAuMF94NjQtc2V0dXAuZXhlCXZlcnNpb246Mi4wLjAKZTB5OXZLSTFWbXNmeWVJeUtRU0lhTnJ1elpTRXRSUk5MaldQTURsZGc5STl5T3BYVTZnSGFQNE4rbi9JOHNKTXJobzFHbXVNVHJDY1VONFJhWFJVQ3c9PQo="
     }
   }
 }
