@@ -48,6 +48,18 @@ for id, entry, text in db.execute("select id, idseq, text from Kana where not no
     kana[entry].append((id, text))
 
 
+# Words whose reading is usually written in katakana: from other languages, or because the
+# kanji are rarely used. Everything else is in hiragana.
+KATAKANA = {
+    "麒麟", "珊瑚", "椰子", "海亀", "熊之実", "馬鹿", "眼鏡", "漫画", "茄子", "銀杏", "雛", "隼",
+    "猪", "白樺", "柊", "蕗", "蚕", "杏", "鯨", "蝶", "鷹", "蘭",
+}
+
+
+def in_katakana(reading):
+    return re.sub("[ぁ-ゖ]", lambda c: chr(ord(c[0]) + 0x60), reading)
+
+
 def short(glosses):
     """At most three glosses, without the notes in brackets."""
     clean = [re.sub(r"\s*\([^)]*\)", "", g).strip() for g in glosses]
@@ -100,7 +112,8 @@ for k in kanji:
     out[k] = []
     for word, reading in chosen:
         _, entry, meaning = words[word, reading]
-        example = {"word": word, "reading": reading, "meaning": meaning}
+        shown = in_katakana(reading) if word in KATAKANA else reading
+        example = {"word": word, "reading": shown, "meaning": meaning}
         if source := recordings.get((word, reading)):
             taken = {name: item for item, (name, _) in files.items()}
             name = next(

@@ -126,7 +126,7 @@ test("an open vacation ends when a day is finished, not before", () => {
   const early = s.day.cards[0].kanji;
   s = save(q.answer(s, "day", { kanji: early, ask: "meaning" }, true)); // one of two
   assert.ok(q.onVacation(s));
-  assert.equal(s.progress[early].due, date(11));
+  assert.equal(s.progress[early].due, date(12));
   const old = Object.keys(s.progress).filter((k) => k !== early);
   const before = s.progress;
 
@@ -134,8 +134,8 @@ test("an open vacation ends when a day is finished, not before", () => {
   assert.equal(s.vacation, null);
   assert.equal(s.streak.count, 4);
   for (const k of old) assert.equal(q.daysBetween(before[k].due, s.progress[k].due), 8);
-  assert.equal(s.progress[early].due, date(12), "learned while away: only the day since then");
-  for (const { kanji } of s.day.cards) assert.equal(s.progress[kanji].due, date(13));
+  assert.equal(s.progress[early].due, date(13), "learned while away: only the day since then");
+  for (const { kanji } of s.day.cards) assert.equal(s.progress[kanji].due, date(14));
   assert.ok(s.reviews.cards.length > 0, "reviews are back");
 });
 

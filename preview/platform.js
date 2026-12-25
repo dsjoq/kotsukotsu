@@ -18,7 +18,7 @@ export const autostart = null;
 export const updates = null;
 
 // What needs the app is shown, but can't be used here.
-for (const id of ["reminder", "time", "save-backup", "open-backup"]) {
+for (const id of ["reminder", "time", "save-backup", "open-backup", "export", "export-kanji"]) {
   const control = document.getElementById(id);
   control.title = "Works in the app, not in this preview";
   new MutationObserver(() => (control.disabled ||= true)).observe(control, { attributeFilter: ["disabled"] });

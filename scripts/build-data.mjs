@@ -6,8 +6,21 @@
 import { readFileSync, writeFileSync } from "node:fs";
 
 const source = JSON.parse(readFileSync(process.argv[2], "utf8"));
-const katakana = (s) =>
-  s.replace(/[\u3041-\u3096]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 0x60));
+
+// Readings are in hiragana, except the ones that are words from other languages, which are
+// written in katakana. KANJIDIC spells most of those the old way, in hiragana.
+const loanwords = {
+  立: ["りっとる", "リットル"],
+  打: ["だあす", "ダース"],
+  米: ["めえとる", "メートル"],
+  法: ["ふらん", "フラン"],
+  留: ["るうぶる", "ルーブル"],
+  節: ["のっと", "ノット"],
+  仙: ["せんと", "セント"],
+  屯: ["とん", "トン"],
+  零: ["ぜろ", "ゼロ"],
+  荘: ["ちゃん", "チャン"],
+}; // 粉 (デシメートル) and 志 (シリング) are in katakana there too
 
 // Entries where Jisho is ahead of kanji-data (found by comparing 200 kanji, 2026-12-23).
 const corrections = {
@@ -19,11 +32,13 @@ const corrections = {
 const out = {};
 for (const [kanji, e] of Object.entries(source)) {
   if (!e.jlpt_new || !e.meanings?.length) continue;
+  const [old, loanword] = loanwords[kanji] ?? [];
+  const spell = (readings) => [...new Set(readings.map((x) => (x === old ? loanword : x)))];
   out[kanji] = {
     level: e.jlpt_new,
     meanings: corrections[kanji] ?? e.meanings,
-    on: e.readings_on.map(katakana),
-    kun: e.readings_kun,
+    on: spell(e.readings_on),
+    kun: spell(e.readings_kun),
   };
 }
 

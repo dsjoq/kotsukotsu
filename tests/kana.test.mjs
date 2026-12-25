@@ -49,3 +49,11 @@ test("checking readings", () => {
   assert.equal(is("続", "tsuzuku"), "close"); // つづく
   assert.equal(is("水", "water"), "not kana");
 });
+
+test("readings are in hiragana, except words from other languages", () => {
+  const katakana = Object.entries(dict).flatMap(([k, e]) => [...e.on, ...e.kun].filter((r) => /[ァ-ヶー]/.test(r)).map((r) => k + r));
+  assert.deepEqual(katakana.sort(), [
+    "仙セント", "屯トン", "志シリング", "打ダース", "法フラン", "留ルーブル", "立リットル", "節ノット", "米メートル", "粉デシメートル", "荘チャン", "零ゼロ",
+  ].sort());
+  for (const typed of ["da-su", "daasu", "ダース"]) assert.equal(checkReading(typed, dict["打"]), "exact", typed);
+});

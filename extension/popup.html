@@ -87,7 +87,7 @@
         <label id="question" for="input"></label>
         <input id="input" type="text" spellcheck="false" autocapitalize="off" />
         <div id="result" hidden>
-          <p><span id="verdict" role="status"></span> <span id="stage-change" class="chip"></span></p>
+          <p><span id="verdict" role="status"></span> <span id="stage-change" class="chip"></span> <span id="comes-back" class="muted"></span></p>
           <p id="meanings"></p>
           <dl id="kana" class="readings" lang="ja"></dl>
           <ul id="words" class="words"></ul>
@@ -112,6 +112,8 @@
       <div id="filters"></div>
       <p id="empty" class="muted"></p>
       <div id="grid" lang="ja"></div>
+      <p id="export-row"><button id="export-kanji" type="button" class="link">Export as a spreadsheet</button></p>
+      <p id="export-message" class="muted" role="status"></p>
     </main>
 
     <main id="settings" hidden>
@@ -146,6 +148,20 @@
       </div>
       <div class="option">
         <label><input id="autoplay" type="checkbox" data-setting="autoplay" /> Play a word after each kanji</label>
+      </div>
+
+      <h2>Reviews</h2>
+      <p class="muted">
+        Each kanji comes back just before you are likely to forget it, worked out from your answers
+        with FSRS, the method Anki uses.
+      </p>
+      <div class="option">
+        <label for="retention">Remember</label>
+        <select id="retention">
+          <option value="0.85">85%, fewer reviews</option>
+          <option value="0.9">90%, recommended</option>
+          <option value="0.95">95%, more reviews</option>
+        </select>
       </div>
       <div class="option">
         <label for="review-limit">Reviews per day</label>
@@ -183,8 +199,14 @@
         <label><input id="auto-update" type="checkbox" data-setting="autoUpdate" /> Update automatically</label>
         <span id="version" class="muted"></span>
       </div>
+
+      <h2>Your data</h2>
       <div class="option">
-        <span>Backup</span>
+        <span>Kanji as a spreadsheet <span class="muted">(.csv)</span></span>
+        <button id="export" type="button" class="plain">Export</button>
+      </div>
+      <div class="option">
+        <span>Backup of everything</span>
         <span><button id="save-backup" type="button" class="plain">Save</button>
         <button id="open-backup" type="button" class="plain">Restore…</button></span>
         <input id="backup-file" type="file" accept=".json,application/json" hidden />
@@ -196,7 +218,7 @@
         Kanji and words: KANJIDIC2 and JMdict © <a target="_blank" rel="noreferrer" href="https://www.edrdg.org/">EDRDG</a>.
         Recordings: <a target="_blank" rel="noreferrer" href="https://www.tofugu.com/">Tofugu</a> and
         <a target="_blank" rel="noreferrer" href="https://www.wanikani.com/">WaniKani</a>, trimmed and converted. All
-        <a target="_blank" rel="noreferrer" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. JLPT levels: Jonathan Waller.
+        <a target="_blank" rel="noreferrer" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Kanji font: BIZ UDPGothic by Morisawa (OFL). JLPT levels: Jonathan Waller.
       </p>
     </main>
 

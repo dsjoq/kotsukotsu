@@ -1,5 +1,5 @@
 // Pure quiz logic: no browser APIs, so it can be tested with plain Node.
-import { finishKana, spellings } from "./kana.js";
+import { finishKana, spellOut, spellings } from "./kana.js";
 
 // Two ways to go through the kanji. Both have five levels, from 5 (first) to 1 (last):
 // "jlpt" goes from N5 to N1, "usage" from the most used kanji to the rare ones.
@@ -22,6 +22,7 @@ export const DEFAULT_SETTINGS = {
   study: false, // show new kanji before asking about them
   autoplay: true, // play an example word after an answer
   reviewLimit: 0, // most reviews a day, 0 for all of them
+  retention: 0.9, // how likely a kanji should still be remembered when it is asked again
   theme: "auto", // or "light" or "dark"
   autoUpdate: true, // only used by the desktop app
   reminder: true,
@@ -387,9 +388,10 @@ const merge = (kana) => kana.replace(/ぢ/g, "じ").replace(/づ/g, "ず");
 
 // Same results as check(), or "not kana" if the input can't be a reading at all.
 export function checkReading(input, { on, kun }) {
-  const typed = finishKana(input);
-  if (!typed) return "not kana";
-  const answers = [...on, ...kun].flatMap(spellings);
+  const kana = finishKana(input);
+  if (!kana) return "not kana";
+  const typed = spellOut(kana);
+  const answers = [...on, ...kun].flatMap(spellings).map(spellOut);
   if (answers.includes(typed)) return "exact";
   return answers.map(merge).includes(merge(typed)) ? "close" : "wrong";
 }

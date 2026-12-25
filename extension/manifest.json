@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Kotsukotsu: daily kanji",
-  "version": "1.9.0",
+  "version": "2.0.0",
   "description": "Random kanji every day with mastery reviews, each at the JLPT level you choose.",
   "minimum_chrome_version": "123",
   "permissions": ["storage", "alarms", "notifications"],

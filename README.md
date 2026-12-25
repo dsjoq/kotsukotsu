@@ -21,6 +21,12 @@ be turned off in Settings.
 With the daily reminder on, closing the window keeps the app in the tray, next to the
 clock; right-click the icon to quit. With the reminder off, closing quits.
 
+## Your data
+
+Settings → Your data exports your kanji as a spreadsheet (CSV, for Excel, Google Sheets or
+Anki), with their stage, memory, dates and all answers. A backup holds everything, and can be
+restored on another computer, in the app or in the extension.
+
 ## Browser extension (Chrome, Edge, Brave)
 
 1. Open `chrome://extensions` and turn on **Developer mode**.
@@ -47,21 +53,25 @@ clock; right-click the icon to quit. With the reminder off, closing quits.
 - Streak levels: Spark (1 day), Ember (7), Flame (21), Blaze (50), Inferno (100),
   Phoenix (200), Sun (365), Nova (500), Galaxy (730) and Eternal (1000). After that, every
   365 days add another: Eternal 2, Eternal 3 and so on.
-- Mastery: a finished kanji starts at Seed 1 and comes back as a review, on top of
-  the day's new ones. Answering without a miss moves it up, a miss moves it down.
-  Reviews wait until you do them and don't affect the streak.
+- Reviews: a finished kanji comes back just before you are likely to forget it, on top of
+  the day's new ones. When that is comes from [FSRS-6](https://github.com/open-spaced-repetition),
+  the spaced repetition method Anki uses: it estimates from your answers how long you
+  remember each kanji and how hard it is for you. With only right answers the breaks are about 2 days, 2 weeks,
+  2 months, half a year and so on; a miss brings it back within days. You can aim to
+  remember 85, 90 or 95%. Reviews wait until you do them and don't affect the streak.
+- Mastery: the stages say how long a kanji is remembered.
 
-  | Stage | Next review after |
+  | Stage | Remembered for |
   | --- | --- |
-  | Seed 1, 2, 3 | 1 day |
-  | Seed 4 | 2 days |
-  | Sprout 1 / 2 | 7 / 14 days |
-  | Bud | 30 days |
-  | Bloom | 120 days |
-  | Evergreen | never |
+  | Seed | less than a week |
+  | Sprout | a week |
+  | Bud | a month |
+  | Bloom | 3 months |
+  | Evergreen | a year or more |
 
 - My kanji: every kanji you have finished, by stage, with its details.
 - Meaning: type any one of them. Small typos are accepted.
+- Readings are shown in hiragana, or in katakana for words from other languages.
 - Reading: type any on or kun reading, in romaji (converted as you type) or kana. For
   食, しょく, たべる and た are all right. Readings can be turned off in Settings.
 - A missed question comes back at the end until you get it right. "Count as correct"
@@ -70,7 +80,7 @@ clock; right-click the icon to quit. With the reminder off, closing quits.
   have a recording by a native speaker; the others use a Japanese voice of the computer
   or browser, if there is one.
 - Settings: new kanji per day and their levels, showing new kanji before asking, readings,
-  playing words automatically, a daily limit for reviews, a reminder, light or dark
+  playing words automatically, how much to remember, a daily limit for reviews, a reminder, light or dark
   colours, and backups. A backup also moves progress between the app and the extension.
 - Everything works offline and stays on your computer. Two exceptions: the
   Windows app looks for updates on GitHub, and without a Japanese voice installed, Chrome may use Google's online voice for words that have no
@@ -97,8 +107,11 @@ Example words come from [JMdict](https://www.edrdg.org/wiki/index.php/JMdict-EDI
 ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)); they were trimmed, brought
 to the same loudness and converted to Opus, and `extension/audio/` stays under that licence.
 
-To rebuild: `scripts/build-data.mjs` for the kanji, then `scripts/build-words.py` and
-`scripts/build-audio.py`. Each explains its arguments at the top.
+The kanji are shown in [BIZ UDPGothic](https://github.com/googlefonts/morisawa-biz-ud-gothic) by
+Morisawa, a font made to be easy to read, under the [SIL Open Font License](extension/font-license.txt).
+
+To rebuild: `scripts/build-data.mjs` for the kanji, then `scripts/build-words.py`,
+`scripts/build-audio.py` and `scripts/build-font.py`. Each explains its arguments at the top.
 
 ## Code
 

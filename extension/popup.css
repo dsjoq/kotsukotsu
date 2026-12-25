@@ -1,3 +1,11 @@
+/* Made to be easy to read, and the same on every computer. */
+@font-face {
+  font-family: "Kotsukotsu Kanji";
+  src: url("font.woff2") format("woff2");
+}
+:lang(ja) { font-family: "Kotsukotsu Kanji", "Yu Gothic", "Hiragino Sans", "Noto Sans CJK JP", sans-serif; }
+:lang(ja) :lang(en) { font-family: system-ui, sans-serif; }
+
 :root {
   color-scheme: light dark;
   --bg: light-dark(#fffdfb, #1b181d);
@@ -174,9 +182,6 @@ h2 .muted { font-weight: 400; }
 .card { padding: 12px 16px 14px; border-radius: 14px 14px 0 0; background: var(--accent); color: #fff; }
 .meta { display: flex; justify-content: space-between; font-weight: 600; }
 .big { padding: 2px 0 12px; text-align: center; font-size: 104px; line-height: 1.2; }
-.big, #grid, #summary-list a, #detail-kanji, .glyph, .written {
-  font-family: "Hiragino Mincho ProN", "Yu Mincho", "Yu Gothic", "Noto Serif CJK JP", "Noto Sans CJK JP", serif;
-}
 .card .bar { background: rgb(0 0 0 / 0.25); }
 .card .bar span { background: #fff; }
 #question { display: block; padding: 6px; text-align: center; font-weight: 600; }
@@ -201,6 +206,8 @@ h2 .muted { font-weight: 400; }
 #stage-change { margin-left: 6px; }
 .readings { display: grid; grid-template-columns: auto 1fr; gap: 0 10px; margin-top: 6px; font-size: 13px; }
 .readings dt { color: var(--muted); }
+.readings dd { line-height: 1.6; }
+.ending { color: var(--muted); }
 .meanings { font-size: 16px; font-weight: 600; }
 .words { margin-top: 8px; border-top: 1px solid var(--line); }
 .words li {

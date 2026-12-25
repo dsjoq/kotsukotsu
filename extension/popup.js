@@ -1,15 +1,17 @@
 import { canPlay, play, wake, wordsFor } from "./audio.js";
 import { makeBackup, readBackup } from "./backup.js";
 import { plural } from "./daily.js";
-import { finishKana, toKana } from "./kana.js";
-import { GROUPS, groupOf, nextReviews, refreshReviews, setReviewLimit, stageName } from "./mastery.js";
+import { finishKana, hiragana, toKana } from "./kana.js";
+import { toSpreadsheet } from "./export.js";
+import { retrievability } from "./fsrs.js";
+import { GROUPS, groupOf, nextReviews, setReviewLimit } from "./mastery.js";
 import { autostart, onChange, openInTab, saveFile, updates } from "./platform.js";
 import {
-  DAYS_PER_FREEZE, LEVELS, MAX_FREEZES, MAX_KANJI, addDays, answer, check, checkReading, ensureDay,
+  DAYS_PER_FREEZE, LEVELS, MAX_FREEZES, MAX_KANJI, addDays, answer, check, checkReading, daysBetween,
   forecast, isDone, isSecret, kanjiLeft, levelName, markStudied, onVacation, overrule, setCount,
   setLevels, setMode, setReadings, slotLevels, studyBatch, vocabulary,
 } from "./quiz.js";
-import { loadDictionary, update } from "./store.js";
+import { loadDictionary, open as openState, update } from "./store.js";
 import {
   TIERS, absence, acceptAbsence, currentStreak, endVacation, excuseAbsence, firstDayAway, startVacation, tierAt, tierOf,
 } from "./streak.js";
@@ -45,15 +47,22 @@ function animate(el, name) {
   el.classList.add(name);
 }
 
-const chip = (stage) =>
-  element("span", { className: "chip", dataset: { group: groupOf(stage) }, textContent: stageName(stage) });
+const chip = (group) =>
+  element("span", { className: "chip", dataset: { group }, textContent: GROUPS[group] });
+
+// た.べる becomes たべる with a lighter べる, the part written after the kanji, and -び (only
+// at the end of words) becomes ～び.
+function readingNodes(reading) {
+  const [stem, ending] = reading.replaceAll("-", "～").split(".");
+  return ending ? [stem, element("span", { className: "ending", textContent: ending })] : [stem];
+}
 
 const readingRows = ({ on, kun }) =>
   [["On", on], ["Kun", kun]]
     .filter(([, list]) => list.length)
     .flatMap(([name, list]) => [
       element("dt", { textContent: name, lang: "en" }),
-      element("dd", { textContent: list.join("、") }),
+      element("dd", {}, ...list.flatMap((reading, i) => (i ? ["、", ...readingNodes(reading)] : readingNodes(reading)))),
     ]);
 
 // The example words with their play buttons.
@@ -75,7 +84,7 @@ function wordRows(kanji) {
 function autoplay(kanji, typed = null) {
   if (!state.settings.autoplay) return;
   const words = wordsFor(kanji).filter(canPlay);
-  const word = words.find((w) => typed && w.reading.includes(typed)) ?? words[0];
+  const word = words.find((w) => typed && hiragana(w.reading).includes(typed)) ?? words[0];
   if (word) play(word);
 }
 
@@ -93,8 +102,14 @@ function duration(days) {
   return `${(days / 365.25).toFixed(1)} years`;
 }
 
+// "tomorrow", "in 12 days"
+function fromNow(date) {
+  const days = daysBetween(state.day.date, date);
+  return days <= 0 ? "today" : days === 1 ? "tomorrow" : `in ${duration(days)}`;
+}
+
 function dayName(date) {
-  if (date <= state.day.date) return "today";
+  if (date === state.day.date) return "today";
   if (date === addDays(state.day.date, 1)) return "tomorrow";
   const [y, m, d] = date.split("-").map(Number);
   return new Date(y, m - 1, d).toLocaleDateString("en", { day: "numeric", month: "short", year: "numeric" });
@@ -158,7 +173,7 @@ function renderHome() {
   const learned = Object.entries(progress);
   $("stages").replaceChildren(
     ...GROUPS.map((name, group) => {
-      const count = learned.filter(([, p]) => groupOf(p.stage) === group).length;
+      const count = learned.filter(([, p]) => groupOf(p) === group).length;
       const tile = element("button", { type: "button", dataset: { group } }, element("b", { textContent: count }), name);
       tile.addEventListener("click", () => {
         filter = group;
@@ -316,14 +331,16 @@ function renderQuiz() {
   $("submit").focus();
 }
 
-// Once both questions about a kanji are answered, shows where that leaves it.
-function renderStageChange({ from, to }) {
+// Once both questions about a kanji are answered, shows its stage and when it comes back.
+function renderStageChange({ kanji, result }) {
+  $("stage-change").hidden = $("comes-back").hidden = !result;
+  if (!result) return;
+  const { from, to } = result;
   const badge = $("stage-change");
-  badge.hidden = !to || from === to;
-  if (badge.hidden) return;
-  badge.textContent = `${to > from ? "▲" : "▼"} ${stageName(to)}`;
-  badge.dataset.group = groupOf(to);
+  badge.textContent = `${from === null || to > from ? "▲ " : to < from ? "▼ " : ""}${GROUPS[to]}`;
+  badge.dataset.group = to;
   animate(badge, "pop");
+  $("comes-back").textContent = `back ${fromNow(state.progress[kanji].due)}`;
 }
 
 function renderSummary() {
@@ -344,14 +361,14 @@ function renderSummary() {
   $("tier-up").hidden = session !== "day" || !reached;
   $("tier-up").textContent = `Your streak is now ${tier.name}!`;
   $("summary-list").replaceChildren(
-    ...finished.map(({ kanji, to }) => {
+    ...finished.map(({ kanji, result }) => {
       const text = dict[kanji].meanings.join(", ");
       return element(
         "li",
         {},
         element("a", { href: jisho(kanji), target: "_blank", rel: "noreferrer", lang: "ja", title: "Open in Jisho", textContent: kanji }),
         element("span", { className: "text", title: text, textContent: text }),
-        chip(to),
+        chip(result.to),
       );
     }),
   );
@@ -378,7 +395,7 @@ function confetti() {
 
 function renderCollection() {
   const all = Object.entries(state.progress).sort(([, a], [, b]) => (a.since < b.since ? 1 : a.since > b.since ? -1 : 0));
-  const inGroup = (group) => all.filter(([, p]) => group === null || groupOf(p.stage) === group);
+  const inGroup = (group) => all.filter(([, p]) => group === null || groupOf(p) === group);
   $("filters").replaceChildren(
     ...[null, ...GROUPS.keys()].map((group) => {
       const button = element("button", {
@@ -395,11 +412,13 @@ function renderCollection() {
     }),
   );
   const shown = inGroup(filter);
+  $("export-row").hidden = !all.length;
+  $("export-message").textContent = "";
   $("empty").textContent = shown.length ? "" : all.length ? "No kanji at this stage yet." : "The kanji you finish will appear here.";
   $("grid").replaceChildren(
-    ...shown.map(([kanji, { stage }]) => {
-      const title = `${dict[kanji].meanings[0]} · ${stageName(stage)}`;
-      const tile = element("button", { type: "button", title, dataset: { group: groupOf(stage) }, textContent: kanji });
+    ...shown.map(([kanji, entry]) => {
+      const title = `${dict[kanji].meanings[0]} · ${GROUPS[groupOf(entry)]}`;
+      const tile = element("button", { type: "button", title, dataset: { group: groupOf(entry) }, textContent: kanji });
       tile.addEventListener("click", () => showDetail(kanji));
       return tile;
     }),
@@ -408,16 +427,19 @@ function renderCollection() {
 
 function showDetail(kanji) {
   wake();
-  const { stage, due, since, reviews, clean } = state.progress[kanji];
+  const entry = state.progress[kanji];
+  const { due, since, last, stability, reviews, clean } = entry;
+  const chance = retrievability(stability, Math.max(0, daysBetween(last, state.day.date)));
   const facts = [
-    ["Stage", stageName(stage)],
-    ["Level", `N${dict[kanji].level}`],
-    ["Usage", usageOf(dict[kanji])],
-    ["Next review", !due ? "never, it’s evergreen" : onVacation(state) ? "after your vacation" : dayName(due)],
-    ["Learned", dayName(since)],
+    ["Stage", GROUPS[groupOf(entry)]],
+    ["Memory", `lasts about ${duration(Math.max(1, Math.round(stability)))}`],
+    ["Know it now", `${Math.round(100 * chance)}% likely`],
+    ["Next review", onVacation(state) ? "after your vacation" : fromNow(due)],
     ["Reviews", reviews ? `${clean} of ${reviews} without a miss` : "none yet"],
+    ["Learned", dayName(since)],
+    ["Level", `N${dict[kanji].level}, usage ${usageOf(dict[kanji])}`],
   ];
-  $("detail").dataset.group = groupOf(stage);
+  $("detail").dataset.group = groupOf(entry);
   $("detail-kanji").textContent = kanji;
   $("detail-meanings").textContent = dict[kanji].meanings.join(", ");
   $("detail-kana").replaceChildren(...readingRows(dict[kanji]));
@@ -451,7 +473,7 @@ function renderSettings() {
   $("vacation-dates").textContent = vacation
     ? `from ${dayName(vacation.from)}${vacation.until ? `, back ${dayName(vacation.until)}` : ""}`
     : "";
-  const { mode, readings, study, autoplay, reviewLimit, reminder, time, theme, autoUpdate } = state.settings;
+  const { mode, readings, study, autoplay, reviewLimit, reminder, time, theme, autoUpdate, retention } = state.settings;
   const levels = slotLevels(state.settings);
   $("mode").value = mode;
   $("settings").className = mode;
@@ -468,6 +490,7 @@ function renderSettings() {
   $("readings").checked = readings;
   $("autoplay").checked = autoplay;
   $("review-limit").value = reviewLimit;
+  $("retention").value = retention;
   $("theme").value = theme;
   $("auto-update").checked = autoUpdate;
   $("reminder").checked = reminder;
@@ -605,6 +628,7 @@ for (const box of document.querySelectorAll("[data-setting]")) {
   box.addEventListener("change", () => saveSetting(box.dataset.setting, box.checked));
 }
 $("theme").addEventListener("change", ({ target }) => saveSetting("theme", target.value));
+$("retention").addEventListener("change", ({ target }) => saveSetting("retention", Number(target.value)));
 $("review-limit").addEventListener("change", async ({ target }) => {
   state = await update((s) => setReviewLimit(s, Number(target.value), dict));
 });
@@ -680,13 +704,18 @@ if (updates) {
 const summarize = ({ progress, streak }) =>
   `${Object.keys(progress).length} kanji learned, best streak ${plural(streak?.best ?? 0, "day")}`;
 
-$("save-backup").addEventListener("click", async () => {
-  try {
-    $("backup-message").textContent = await saveFile(`Kotsukotsu ${state.day.date}.json`, makeBackup(state));
-  } catch (error) {
-    $("backup-message").textContent = `The backup could not be saved: ${error}`;
-  }
-});
+// Saves a file and says where it went, or why that didn't work.
+async function save(message, name, text) {
+  message.textContent = await saveFile(name, text).catch((error) => `That could not be saved: ${error}`);
+}
+$("save-backup").addEventListener("click", () =>
+  save($("backup-message"), `Kotsukotsu backup ${state.day.date}.json`, makeBackup(state)),
+);
+for (const [button, message] of [["export", "backup-message"], ["export-kanji", "export-message"]]) {
+  $(button).addEventListener("click", () =>
+    save($(message), `Kotsukotsu kanji ${state.day.date}.csv`, toSpreadsheet(state, dict, wordsFor)),
+  );
+}
 $("open-backup").addEventListener("click", () => {
   if (!openInTab()) $("backup-file").click();
 });
@@ -704,7 +733,7 @@ $("backup-file").addEventListener("change", async ({ target }) => {
   $("restore").showModal();
   $("restore").onclose = async () => {
     if ($("restore").returnValue !== "ok") return;
-    state = await update(() => refreshReviews(ensureDay(backup, dict, new Date()), dict));
+    state = await update(() => openState(backup, dict));
     render();
     $("backup-message").textContent = "Backup restored.";
   };

@@ -13,7 +13,6 @@
 import {
   DAYS_PER_FREEZE, MAX_FREEZES, addDays, daysBetween, isDone, isStarted, keepCards, onVacation,
 } from "./quiz.js";
-import { DAYS } from "./mastery.js";
 
 const later = (a, b) => (a > b ? a : b);
 
@@ -148,10 +147,9 @@ function postponeReviews(state, from, end) {
   const progress = {};
   for (const [kanji, entry] of Object.entries(state.progress)) {
     progress[kanji] = entry;
-    if (!entry.due) continue;
-    // For a kanji answered while away, only the days after that count.
-    const answered = addDays(entry.due, -DAYS[entry.stage]);
-    const days = daysBetween(later(from, addDays(answered, 1)), end);
+    // For a kanji answered while away, only the days after that count. How long ago it was
+    // really answered stays known, so its next interval is still right.
+    const days = daysBetween(later(from, addDays(entry.last, 1)), end);
     if (days > 0) progress[kanji] = { ...entry, due: addDays(entry.due, days) };
   }
   const keep = reviews.cards

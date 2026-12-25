@@ -39,13 +39,17 @@
       d.setDate(d.getDate() + n);
       return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((x) => String(x).padStart(2, "0")).join("-");
     };
-    const stages = [1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 7];
+    const strengths = [1, 2.3, 2.3, 4, 5, 6, 9, 13.8, 14, 22, 35, 57]; // days remembered
     const progress = {};
     const at = (level) => Object.keys(dict).filter((k) => dict[k].level === level);
     [...at(5).slice(0, 61), ...at(4).slice(0, 37)].forEach((kanji, i) => {
-      const stage = i < 5 ? 8 : i < 7 ? 9 : stages[i % stages.length];
-      const due = stage === 9 ? null : day(i % 8 === 0 ? 0 : 1 + (i % 6));
-      progress[kanji] = { stage, due, since: day(-1 - (i % 20)), reviews: stage - 1, clean: stage - 1 };
+      const stability = i < 5 ? 196 : i < 7 ? 586 : strengths[i % strengths.length];
+      const due = i % 8 === 0 ? 0 : 1 + (i % 6);
+      const reviews = i < 7 ? 4 : i % 4;
+      progress[kanji] = {
+        since: day(-20 - (i % 20)), last: day(Math.min(-1, due - Math.round(stability))), due: day(due),
+        stability, difficulty: 2.1 + (i % 5), reviews, clean: Math.max(0, reviews - (i % 3 ? 0 : 1)), log: [],
+      };
     });
     const count = Number(read("streak") || 20);
     return {

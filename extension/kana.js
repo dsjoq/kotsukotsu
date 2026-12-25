@@ -24,7 +24,7 @@ for (const [v, small] of [["a", "ゃ"], ["u", "ゅ"], ["o", "ょ"]]) {
   TABLE[`ly${v}`] = TABLE[`xy${v}`] = small;
 }
 
-const hiragana = (s) =>
+export const hiragana = (s) =>
   s.replace(/[\u30a1-\u30f6]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
 
 export function toKana(input) {
@@ -51,6 +51,18 @@ export function finishKana(input) {
   const kana = toKana(input).replace(/\s/g, "").replace(/んn$/, "ん").replace(/n$/, "ん");
   return /^[ぁ-ゖー]+$/.test(kana) ? kana : null;
 }
+
+// ー is only another way to write a long vowel: ダース is the same as だあす.
+const VOWEL_OF = {};
+["あかがさざただなはばぱまやらわぁゃ", "いきぎしじちぢにひびぴみりぃ", "うくぐすずつづぬふぶぷむゆるぅゅ",
+ "えけげせぜてでねへべぺめれぇ", "おこごそぞとどのほぼぽもよろをぉょ"].forEach((row) => {
+  for (const kana of row) VOWEL_OF[kana] = row[0];
+});
+export const spellOut = (kana) => {
+  let out = "";
+  for (const c of kana) out += c === "ー" ? (VOWEL_OF[out.at(-1)] ?? c) : c;
+  return out;
+};
 
 // KANJIDIC writes た.べる (okurigana after the dot) and -び (used as a suffix).
 // Both the full word and the part before the dot are accepted.
